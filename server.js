@@ -13,32 +13,32 @@ app.get("/", (req, res) => {
 app.get("/postback", async (req, res) => {
   try {
     const {
-      offer,
       offer_id,
-      country,
+      offer_name,
       ip,
-      click,
-      lead,
+      status,
       unix,
-      status
+      lead_id,
+      click_id,
+      country_code
     } = req.query;
 
+    // Approved conversion
     if (status === "1") {
-
       const date = new Date(Number(unix) * 1000);
 
       const message = `🚀 NEW LEAD RECEIVED 🚀
 
 👤 Lead Holder: Siam
 
-🎯 Offer Name: ${offer}
-🆔 Offer ID: ${offer_id}
+🎯 Offer Name: ${offer_name || "N/A"}
+🆔 Offer ID: ${offer_id || "N/A"}
 
-🌍 Country: ${country}
-🌐 IP: ${ip}
+🌍 Country: ${country_code || "N/A"}
+🌐 IP: ${ip || "N/A"}
 
-🔗 Click ID: ${click}
-🆔 Lead ID: ${lead}
+🔗 Click ID: ${click_id || "N/A"}
+🆔 Lead ID: ${lead_id || "N/A"}
 
 🕒 Time: ${date.toUTCString()}
 
@@ -53,9 +53,20 @@ app.get("/postback", async (req, res) => {
       );
     }
 
+    // Reversal / chargeback
+    if (status === "0") {
+      console.log("Conversion reversal:", {
+        offer_id,
+        offer_name,
+        lead_id,
+        click_id
+      });
+    }
+
     res.send("OK");
+
   } catch (err) {
-    console.error(err);
+    console.error("Postback Error:", err);
     res.status(500).send("ERROR");
   }
 });
